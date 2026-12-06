@@ -41,6 +41,11 @@ export function createInput(canvas) {
     mouse() {
       return mouse;
     },
+    /** Stage a pointer position (used by the screenshot scenes so the hover
+     * label and the answering cursor are visible in a still frame). */
+    setMouse(x, y) {
+      mouse = { x, y, inside: true };
+    },
     /** The one click since the last call, or null. */
     takeClick() {
       const taken = click;

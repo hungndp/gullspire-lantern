@@ -87,6 +87,7 @@ export function resolveHotspot(hotspot, selected, api) {
     }
     case 'rekindle':
       S.rekindle();
+      if (hotspot.puzzle) S.solvePuzzle(hotspot.puzzle);
       return { text: hotspot.takeText ?? 'The lantern drinks the light back in.' };
     case 'mix':
       return mixStarOil(api);
@@ -127,6 +128,11 @@ function useItemOn(hotspot, item, api) {
     if (item === 'chalk' && S.hasItem('lens') && !S.hasFlag('lensSealed')) {
       S.setFlag('lensSealed');
       return { text: 'You chalk the crack, careful as a surgeon, and the lens holds its breath.' };
+    }
+    if (item === 'prism' && !S.hasFlag('prismFitted')) {
+      S.takeItem('prism');
+      S.setFlag('prismFitted');
+      return { text: 'You fit the spare prism behind the lens. The light will bend a different colour of the sea.' };
     }
     if (item === 'matches' && S.hasFlag('wickFitted') && S.hasFlag('lensSealed') && S.hasFlag('lampFilled')) {
       return lightLamp(api);
@@ -206,6 +212,9 @@ function lightLamp(api) {
   S.setFlag('lampLit');
   S.solvePuzzle('lamp');
   S.rekindle();
+  if (S.hasFlag('prismFitted')) {
+    return { text: 'You strike a match. The wick catches — and the great lamp wakes, blue-white, and the spare prism bends its light a different colour of the sea, gold and green together. The Meridian will see it. Dawn can come now.' };
+  }
   return { text: 'You strike a match. The wick catches — and the great lamp wakes, blue-white, throwing its light across the whole black sea. The Meridian will see it. Dawn can come now.' };
 }
 

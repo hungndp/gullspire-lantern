@@ -6,9 +6,9 @@
 
 /**
  * Set the game to the named scene and return the screen to draw over it.
- * `api` is { S, api, dialogue } from main.js.
+ * `api` is { S, api, dialogue, input } from main.js.
  */
-export function stageShot(name, { S, api, dialogue }) {
+export function stageShot(name, { S, api, dialogue, input }) {
   const st = S.state;
   st.titleOpen = false;
   st.notebookOpen = false;
@@ -19,17 +19,18 @@ export function stageShot(name, { S, api, dialogue }) {
   st.light = 100;
 
   if (name === 'play') {
-    // The workshop, mid-chain: crank and rope in hand, the golem waiting.
-    st.room = 'workshop';
-    st.player.x = 420;
+    // The cave, mid-reveal: Wren lends light to the dark pool and the
+    // moonpetal opens — the signature mechanic, shown in the frame.
+    st.room = 'cave';
+    st.player.x = 850;
     st.player.y = 480;
     st.player.face = 1;
-    S.giveItem('crankHandle');
-    S.giveItem('rope');
+    S.giveItem('flask');
     S.giveItem('moonpetal');
-    S.giveItem('oilCan');
-    S.setFlag('doorOpen');
-    S.setFlag('winchOiled');
+    S.giveItem('rope');
+    S.giveItem('crankHandle');
+    S.setFlag('poolLit');
+    S.setFlag('descentTied');
     S.solvePuzzle('signpost');
     S.solvePuzzle('fish');
     S.solvePuzzle('pip');
@@ -40,7 +41,11 @@ export function stageShot(name, { S, api, dialogue }) {
     S.solvePuzzle('bell');
     S.solvePuzzle('crank');
     S.solvePuzzle('winch');
-    api.say('The golem ticks, wound down mid-stride. Its back has a winding keyhole — shaped for a crank handle.');
+    S.solvePuzzle('golem');
+    S.solvePuzzle('workshop');
+    S.solvePuzzle('descent');
+    S.solvePuzzle('moonpetal');
+    api.say('You hold the lantern to the dark pool — and a moonpetal opens, silver and bright, where the light fell.');
     return;
   }
   if (name === 'talk') {
@@ -73,13 +78,15 @@ export function stageShot(name, { S, api, dialogue }) {
     S.setFlag('lensSealed');
     S.setFlag('lampFilled');
     S.setFlag('lampLit');
-    for (const id of ['signpost', 'fish', 'pip', 'cottage', 'provision', 'log', 'drawer', 'bell', 'crank', 'winch', 'golem', 'workshop', 'descent', 'moonpetal', 'tidewater', 'staroil', 'lamp']) {
+    for (const id of ['signpost', 'fish', 'pip', 'cottage', 'provision', 'log', 'drawer', 'bell', 'crank', 'winch', 'golem', 'note', 'workshop', 'prism', 'descent', 'moonpetal', 'rekindle', 'tidewater', 'staroil', 'lamp']) {
       S.solvePuzzle(id);
     }
     api.say('The great lamp wakes, blue-white, throwing its light across the whole black sea. The Meridian will see it. Dawn can come now.');
     return;
   }
   // Default: the cover — the cliff path at night, Wren mid-walk, Pip watching.
+  // The pointer is staged over the signpost, so the hover label answers back
+  // in the still frame — the cursor that says what it is over.
   st.room = 'cliff';
   st.player.x = 560;
   st.player.y = 470;
@@ -87,5 +94,6 @@ export function stageShot(name, { S, api, dialogue }) {
   S.giveItem('fish');
   S.giveItem('matches');
   S.solvePuzzle('signpost');
+  if (input) input.setMouse(200, 315);
   api.say('Pip the gull: "Keh. Keh-keh." — the lamp is dark, the fish are late, and you smell of land.');
 }

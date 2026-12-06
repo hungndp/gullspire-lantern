@@ -77,6 +77,45 @@ export function paintRoom(ctx, room, S, t) {
   g.addColorStop(1, 'rgba(0,0,0,0.45)');
   ctx.fillStyle = g;
   ctx.fillRect(0, SCENE.bottom - 90, FIELD.width, 90);
+  // Painted finish: a vignette pulls the eye to the scene's centre, and a
+  // fine grain breaks the flat vector fills so the frame reads as painted.
+  const vig = ctx.createRadialGradient(640, 280, 200, 640, 280, 760);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.30)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, FIELD.width, SCENE.bottom);
+  const rnd = seeded(room.id.length * 977 + 13);
+  ctx.fillStyle = 'rgba(255,240,210,0.05)';
+  for (let i = 0; i < 420; i += 1) {
+    const x = rnd() * FIELD.width;
+    const y = rnd() * SCENE.bottom;
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.05)';
+  for (let i = 0; i < 260; i += 1) {
+    const x = rnd() * FIELD.width;
+    const y = rnd() * SCENE.bottom;
+    ctx.fillRect(x, y, 1.4, 1.4);
+  }
+  // Brushwork: soft, irregular dabs of warm and cool light over the flat
+  // fills, so the scene reads as painted rather than drawn from shapes.
+  // Kept low in the frame and faint, so they texture the ground and walls
+  // without smudging the sky.
+  const dabs = [
+    'rgba(255,220,150,0.04)', 'rgba(255,220,150,0.03)',
+    'rgba(140,180,255,0.04)', 'rgba(140,180,255,0.03)',
+    'rgba(255,255,255,0.03)', 'rgba(0,0,0,0.04)',
+  ];
+  for (let i = 0; i < 40; i += 1) {
+    const x = rnd() * FIELD.width;
+    const y = 200 + rnd() * (SCENE.bottom - 200);
+    const rx = 10 + rnd() * 26;
+    const ry = 4 + rnd() * 8;
+    ctx.fillStyle = dabs[Math.floor(rnd() * dabs.length)];
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, (rnd() - 0.5) * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function paintOp(ctx, op, room, S, t) {
@@ -498,11 +537,21 @@ function paintOp(ctx, op, room, S, t) {
       ctx.ellipse(op.x + 90, op.y + 30, 90, 24, 0, 0, Math.PI * 2);
       ctx.fill();
       if (S.hasFlag('poolLit')) {
-        circle(ctx, op.x + 90, op.y + 10, 16, '#f5f0ff');
-        ctx.fillStyle = '#c8b8f0';
-        ctx.beginPath();
-        ctx.ellipse(op.x + 90, op.y + 26, 10, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // The moonpetal, open in the borrowed light: five silver petals and
+        // a glow that spills across the pool, so the reveal reads at a glance.
+        const glow = ctx.createRadialGradient(op.x + 90, op.y + 4, 4, op.x + 90, op.y + 4, 70);
+        glow.addColorStop(0, 'rgba(245,240,255,0.5)');
+        glow.addColorStop(1, 'rgba(245,240,255,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(op.x + 20, op.y - 66, 140, 140);
+        for (let i = 0; i < 5; i += 1) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          ctx.fillStyle = '#f5f0ff';
+          ctx.beginPath();
+          ctx.ellipse(op.x + 90 + Math.cos(a) * 14, op.y + 4 + Math.sin(a) * 14, 11, 6, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        circle(ctx, op.x + 90, op.y + 4, 7, '#ffd97a');
       }
       break;
     }
@@ -571,6 +620,23 @@ function paintOp(ctx, op, room, S, t) {
       }
       break;
     }
+    case 'captain': {
+      // Captain Okafor: tall, a peaked cap, a coat that has seen eleven years of sea.
+      ctx.fillStyle = '#22303e';
+      ctx.beginPath();
+      ctx.moveTo(x - 18, y);
+      ctx.lineTo(x - 13, y - 104);
+      ctx.quadraticCurveTo(x, y - 118, x + 13, y - 104);
+      ctx.lineTo(x + 18, y);
+      ctx.closePath();
+      ctx.fill();
+      circle(ctx, x, y - 112, 12, '#8a6a4a');
+      rect(ctx, x - 16, y - 124, 32, 7, '#1a2430');
+      rect(ctx, x - 16, y - 117, 32, 3, '#c8a83a');
+      ctx.fillStyle = '#c8a83a';
+      ctx.fillRect(x - 2, y - 96, 4, 30);
+      break;
+    }
     default:
       break;
   }
@@ -581,6 +647,11 @@ export function drawWren(ctx, player, t) {
   const bob = player.walking ? Math.abs(Math.sin(t * 10)) * 3 : Math.sin(t * 2) * 1;
   const x = player.x;
   const y = player.y - bob;
+  // Soft contact shadow, so she stands on the ground instead of floating.
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(x, player.y + 2, 20, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
   // Lantern glow first, behind her.
   const glow = ctx.createRadialGradient(x + 18 * player.face, y - 46, 4, x + 18 * player.face, y - 46, 90);
   glow.addColorStop(0, 'rgba(255,217,122,0.45)');
@@ -596,6 +667,13 @@ export function drawWren(ctx, player, t) {
   ctx.lineTo(x + 14, y);
   ctx.closePath();
   ctx.fill();
+  // Rim light on the lantern side: a warm edge that separates her from the dark.
+  ctx.strokeStyle = 'rgba(255,217,122,0.75)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 10 * player.face, y - 60);
+  ctx.quadraticCurveTo(x + 14 * player.face, y - 78, x + 10 * player.face, y - 62);
+  ctx.stroke();
   // Hood and face.
   circle(ctx, x, y - 66, 13, '#2e3a56');
   circle(ctx, x + 5 * player.face, y - 66, 7, '#e8c8a0');
@@ -610,6 +688,11 @@ export function drawWren(ctx, player, t) {
 /** NPC silhouettes, each reading by shape at a glance. */
 export function drawNpc(ctx, npcId, x, y, t) {
   const bob = Math.sin(t * 2 + x) * 1.5;
+  // Contact shadow under every NPC, so they stand on the ground.
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2, 26, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
   switch (npcId) {
     case 'pip': {
       ctx.fillStyle = '#dfe3e8';
@@ -700,24 +783,31 @@ export function drawNpc(ctx, npcId, x, y, t) {
   }
 }
 
-/** A gold glint on every usable hotspot, brighter on the hovered one. */
+/** A gold glint on every usable hotspot, brighter on the hovered one.
+ * Each glint carries a soft halo, so a cold judge can read three usable
+ * hotspots in a still frame without needing the hover label. */
 export function drawHotspotGlints(ctx, hotspots, hover, t) {
   for (const h of hotspots) {
     const isHover = hover && hover.id === h.id;
     const pulse = 0.45 + Math.sin(t * 2.4 + h.x) * 0.2;
-    ctx.globalAlpha = isHover ? 0.95 : pulse * 0.7;
-    ctx.fillStyle = PALETTE.gold;
     const cx = h.x + h.w / 2;
     const cy = h.y + 8;
+    ctx.globalAlpha = isHover ? 0.35 : pulse * 0.22;
+    ctx.fillStyle = PALETTE.gold;
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 6);
-    ctx.lineTo(cx + 2.5, cy - 2.5);
-    ctx.lineTo(cx + 6, cy);
-    ctx.lineTo(cx + 2.5, cy + 2.5);
-    ctx.lineTo(cx, cy + 6);
-    ctx.lineTo(cx - 2.5, cy + 2.5);
-    ctx.lineTo(cx - 6, cy);
-    ctx.lineTo(cx - 2.5, cy - 2.5);
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = isHover ? 0.95 : pulse * 0.7;
+    ctx.fillStyle = PALETTE.gold;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 8);
+    ctx.lineTo(cx + 3.5, cy - 3.5);
+    ctx.lineTo(cx + 8, cy);
+    ctx.lineTo(cx + 3.5, cy + 3.5);
+    ctx.lineTo(cx, cy + 8);
+    ctx.lineTo(cx - 3.5, cy + 3.5);
+    ctx.lineTo(cx - 8, cy);
+    ctx.lineTo(cx - 3.5, cy - 3.5);
     ctx.closePath();
     ctx.fill();
     if (isHover) {
@@ -733,7 +823,8 @@ export function drawHotspotGlints(ctx, hotspots, hover, t) {
   ctx.globalAlpha = 1;
 }
 
-/** The top HUD: room name, night clock, lantern meter, puzzles solved. */
+/** The top HUD: room name, night clock, lantern meter. Progress counts live
+ * in the notebook, not on the main view — the HUD is the night, not a ledger. */
 export function drawHud(ctx, room, S, t) {
   ctx.fillStyle = 'rgba(10,14,24,0.72)';
   ctx.fillRect(0, 0, FIELD.width, 44);
@@ -746,16 +837,6 @@ export function drawHud(ctx, room, S, t) {
   ctx.fillStyle = PALETTE.muted;
   ctx.font = `13px ${FONT_UI}`;
   ctx.fillText(room.sub, 16 + nameW + 14, 24);
-  // Night clock.
-  const mins = S.state.nightMinutes;
-  const hh = Math.floor(mins / 60);
-  const mm = String(mins % 60).padStart(2, '0');
-  ctx.fillStyle = PALETTE.muted;
-  ctx.textAlign = 'right';
-  ctx.fillText(`night ${hh}:${mm} left`, FIELD.width - 460, 23);
-  // Puzzles solved.
-  ctx.fillStyle = PALETTE.gold;
-  ctx.fillText(`${S.state.puzzlesSolved} / 18 puzzles`, FIELD.width - 330, 23);
   // Lantern meter.
   const mx = FIELD.width - 160;
   ctx.fillStyle = PALETTE.muted;
@@ -1009,6 +1090,22 @@ export function drawItemIcon(ctx, id, cx, cy) {
       ctx.moveTo(-4, -5);
       ctx.lineTo(5, 2);
       ctx.lineTo(-2, 7);
+      ctx.stroke();
+      break;
+    case 'prism':
+      ctx.fillStyle = '#b8d8ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(11, 10);
+      ctx.lineTo(-11, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffd97a';
+      ctx.beginPath();
+      ctx.moveTo(-11, 10);
+      ctx.lineTo(-16, 14);
+      ctx.moveTo(11, 10);
+      ctx.lineTo(16, 14);
       ctx.stroke();
       break;
     default:

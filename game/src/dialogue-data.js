@@ -16,9 +16,17 @@ export const DIALOGUE = {
           { label: 'Shoo Pip away', cond: { notFlag: 'pipShooed' }, goto: 'shoo' },
           { label: 'Apologise to Pip', cond: { flag: 'pipShooed' }, goto: 'sorry' },
           { label: '"What do you know about the lamp?"', goto: 'lamp' },
+          { label: '"Do you remember the fish?"', cond: { flag: 'pipFed' }, goto: 'memory' },
           { label: '"More about Pip."', goto: 'more' },
           { label: 'Leave Pip to his cliff', goto: null },
         ],
+      },
+      memory: {
+        text: [
+          { who: 'Pip', line: 'Keh-keh! (Translation: the fish, yes. The best fish. Pip remembers, and Pip is still hungry, but Pip remembers.)' },
+          { who: 'Pip', line: '(He hops twice, which for a gull is a standing ovation. The feather he gave you was the good one.)' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       more: {
         text: [{ who: 'Pip', line: 'Keh? (He tilts his head. More questions? Gulls charge in fish, but he will allow it.)' }],
@@ -131,9 +139,17 @@ export const DIALOGUE = {
           { label: '"Who stole the Star Chart?"', goto: 'chart' },
           { label: '"Tell me about the star-oil."', goto: 'staroil' },
           { label: '"I read your log."', cond: { flag: 'logRead' }, goto: 'logread' },
+          { label: '"The lamp is lit, Marlowe."', cond: { flag: 'lampLit' }, goto: 'memory' },
           { label: '"Tell me a story."', goto: 'stories' },
           { label: '"Rest, Marlowe. I have it."', goto: null },
         ],
+      },
+      memory: {
+        text: [
+          { who: 'Marlowe', line: '"Lit? (His eyes open, all the way, for the first time tonight.) Then it is done. Forty years, and it is done again."' },
+          { who: 'Marlowe', line: '"Elspeth used to say the lamp was the island\'s heart. Tonight it beats, Wren. You did that."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       stories: {
         text: [{ who: 'Marlowe', line: '"Stories? I have forty years of them. Pick one — and mind the lamp while you listen."' }],
@@ -143,8 +159,17 @@ export const DIALOGUE = {
           { label: '"Did you ever marry, Marlowe?"', goto: 'wife' },
           { label: '"What is in the log that you never wrote down?"', goto: 'unwritten' },
           { label: '"What was your first night as keeper?"', goto: 'firstnight' },
+          { label: '"Tell me about the night the lamp went out before."', goto: 'blackout' },
           { label: 'Back', goto: 'greet' },
         ],
+      },
+      blackout: {
+        text: [
+          { who: 'Marlowe', line: '"The night the lamp went out before? That was forty years ago, and I was the apprentice, same as you. The wick had gone, the oil had gone, and the storm had taken the rest."' },
+          { who: 'Marlowe', line: '"Anselm and I worked in the dark for six hours, by the light of one candle, and when the lamp woke again the whole island cheered so loud the gulls left for a week."' },
+          { who: 'Marlowe', line: '"That is the night I became a keeper, Wren. Not the night I was given the key — the night the lamp went out and I lit it anyway."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       firstnight: {
         text: [
@@ -225,9 +250,17 @@ export const DIALOGUE = {
           { label: 'Give Brann the gull feather', cond: { has: 'feather', notFlag: 'crankTraded' }, goto: 'trade' },
           { label: '"What do you know about Sable?"', goto: 'sable' },
           { label: '"When is the Meridian due?"', goto: 'ship' },
+          { label: '"Mara will get her feather."', cond: { flag: 'crankTraded' }, goto: 'memory' },
           { label: '"Tell me a story."', goto: 'stories' },
           { label: '"Just passing through."', goto: null },
         ],
+      },
+      memory: {
+        text: [
+          { who: 'Brann', line: '"She will count it before bed, I know her. Forty-two. She will tell the gulls, and the gulls will owe her a wish."' },
+          { who: 'Brann', line: '"You traded fair, Wren. The sea remembers a fair trade longer than it remembers a storm."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       stories: {
         text: [{ who: 'Brann', line: '"Stories? The sea is nothing but stories that got wet. Pick one."' }],
@@ -236,9 +269,18 @@ export const DIALOGUE = {
           { label: '"Why do you collect gull feathers?"', goto: 'feathers' },
           { label: '"What is the sea like tonight?"', goto: 'sea' },
           { label: '"Tell me about Mara."', goto: 'mara' },
+          { label: '"Tell me about the mermaids of the cove."', goto: 'mermaids' },
           { label: '"How long have you rung the bell?"', goto: 'bell' },
           { label: 'Back', goto: 'greet' },
         ],
+      },
+      mermaids: {
+        text: [
+          { who: 'Brann', line: '"Mermaids? In the cove? (He laughs, low.) I have rowed this water twenty years and seen one, once, on a night with no moon at all."' },
+          { who: 'Brann', line: '"She was sitting on the rocks by the cave mouth, combing her hair with a fishbone, and she looked at me the way the tide looks at the shore — like she owned it and was only lending it to us."' },
+          { who: 'Brann', line: '"I rowed home slow that night, and I have never once told another soul. Until now. Keep it, Wren. The sea likes its secrets kept."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       bell: {
         text: [
@@ -312,9 +354,17 @@ export const DIALOGUE = {
         options: [
           { label: 'Wind the golem with the crank', cond: { has: 'crankHandle', notFlag: 'golemWound' }, goto: 'wind' },
           { label: '"Who built you?"', goto: 'built' },
+          { label: '"How do you feel, wound?"', cond: { flag: 'golemWound' }, goto: 'memory' },
           { label: '"Tell me more."', goto: 'more' },
           { label: 'Leave it ticking', goto: null },
         ],
+      },
+      memory: {
+        text: [
+          { who: 'Golem', line: '"...w-w-wound... and... ticking... I... can... hear... the... stair... again. All... two... hundred... steps... singing."' },
+          { who: 'Golem', line: '"Thank... you... Wren. I... was... so... quiet... for... so... long. I... had... forgotten... the... sound... of... my... own... gears."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       more: {
         text: [{ who: 'Golem', line: '"More...? I... have... forty... years... of... more. Ask."' }],
@@ -397,9 +447,17 @@ export const DIALOGUE = {
           { label: '"I need tidewater for the star-oil."', goto: 'water' },
           { label: '"Tell me about the lamp."', goto: 'lamp' },
           { label: '"What blooms in the dark pool?"', goto: 'pool' },
+          { label: '"The tide is with me now."', cond: { flag: 'wifeBlessed' }, goto: 'memory' },
           { label: '"Tell me more about the sea."', goto: 'more' },
           { label: 'Leave her to the tide', goto: null },
         ],
+      },
+      memory: {
+        text: [
+          { who: 'Tide-Wife', line: '"The tide is with you, little keeper. I have told the water your name, and the water is listening."' },
+          { who: 'Tide-Wife', line: '"When the lamp is lit, come back and tell me how it looked. I have not seen it burn in forty years."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
       },
       more: {
         text: [{ who: 'Tide-Wife', line: '"More? The sea is patient with questions. Ask."' }],
@@ -603,6 +661,58 @@ export const DIALOGUE = {
       endBest: { text: [], end: 'best', options: [] },
       endGood: { text: [], end: 'good', options: [] },
       endBitter: { text: [], end: 'bitter', options: [] },
+    },
+  },
+  captain: {
+    name: 'Captain Okafor of the Meridian',
+    nodes: {
+      greet: {
+        text: [
+          { who: 'Captain Okafor', line: '"The lamp! I saw it from twelve miles out, and I have never been so glad of a light in my life. You lit it, keeper\'s apprentice — with your own hands?"' },
+          { who: 'Wren', line: '"With my own hands, and a moonpetal, and half the island\'s help. The chart is — the chart is a long story, Captain."' },
+        ],
+        options: [
+          { label: '"What do you know about Sable?"', goto: 'sable' },
+          { label: '"How did you find the island in the dark?"', goto: 'dark' },
+          { label: '"Tell me about the Meridian."', goto: 'ship' },
+          { label: '"What happens at dawn?"', goto: 'dawn' },
+          { label: '"The lamp is yours to steer by."', goto: 'memory' },
+          { label: '"Glad you made it, Captain."', goto: null },
+        ],
+      },
+      memory: {
+        text: [
+          { who: 'Captain Okafor', line: '"Steer by it? I have been steering by it for eleven years, in my head, on the dark nights. Tonight it is real, and it is better than I remembered."' },
+          { who: 'Captain Okafor', line: '"When we come into the cove at dawn, I will tell the crew it was an apprentice who lit it. They will not believe me. That is their loss."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
+      },
+      sable: {
+        text: [
+          { who: 'Captain Okafor', line: '"Sable? She sails with us sometimes, when the cargo is... delicate. A navigator without a chart is a thief in my book — but she has never once run us aground."' },
+          { who: 'Captain Okafor', line: '"If she stole the chart, she had a reason, and the reason is probably the sea itself. Talk to her before you judge her, Wren."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
+      },
+      dark: {
+        text: [
+          { who: 'Captain Okafor', line: '"We ran on dead reckoning and prayer for six hours. My navigator counted the stars by hand, the old way, the way her grandmother taught her. That is why the chart matters — and why it does not."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
+      },
+      ship: {
+        text: [
+          { who: 'Captain Okafor', line: '"The Meridian is forty years old and has never missed a dawn landing. She carries wool, wine, and one letter I have been waiting eleven years to deliver."' },
+          { who: 'Captain Okafor', line: '"When the lamp went dark, I thought the eleven years were over. You gave them back to me, keeper. I will not forget it."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
+      },
+      dawn: {
+        text: [
+          { who: 'Captain Okafor', line: '"At dawn we come into the cove, and the island rings the bell, and the keepers eat breakfast like men who have done something. You are invited, Wren. You lit the light — you sit at the head of the table."' },
+        ],
+        options: [{ label: 'Back', goto: 'greet' }],
+      },
     },
   },
 };

@@ -348,13 +348,22 @@ export function createGame(canvas) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText('WREN\'S NOTEBOOK', x + 28, y + 20);
+    // The night clock lives here, in the notebook — not on the main view.
+    const mins = S.state.nightMinutes;
+    const hh = Math.floor(mins / 60);
+    const mm = String(mins % 60).padStart(2, '0');
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = `13px ${FONT_UI}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`night ${hh}:${mm} left`, x + w - 28, y + 24);
+    ctx.textAlign = 'left';
     const p = S.currentPuzzle();
     ctx.fillStyle = PALETTE.text;
     ctx.font = `16px ${FONT}`;
     if (!p) {
       wrapText(ctx, 'Every puzzle is solved. The night is yours, keeper.', x + 28, y + 64, w - 56, 22);
     } else {
-      wrapText(ctx, `Now: ${p.name}  (${S.state.puzzlesSolved} of 18 solved)`, x + 28, y + 64, w - 56, 22);
+      wrapText(ctx, `Now: ${p.name}  (${S.state.puzzlesSolved} of ${PUZZLES.length} solved)`, x + 28, y + 64, w - 56, 22);
       const tier = st.hintTier[p.id] ?? 0;
       let hy = y + 110;
       for (let i = 0; i < tier; i += 1) {
@@ -413,7 +422,7 @@ export function createGame(canvas) {
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `15px ${FONT_UI}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`${S.state.puzzlesSolved} of 18 puzzles solved · ${mins} minutes · ${st.hintsUsed} hints used`, FIELD.width / 2, 470);
+    ctx.fillText(`${S.state.puzzlesSolved} of ${PUZZLES.length} puzzles solved · ${mins} minutes · ${st.hintsUsed} hints used`, FIELD.width / 2, 470);
     ui.endingRect = { x: FIELD.width / 2 - 90, y: 520, w: 180, h: 44 };
     ctx.fillStyle = '#2a3048';
     ctx.fillRect(ui.endingRect.x, ui.endingRect.y, ui.endingRect.w, ui.endingRect.h);
@@ -469,7 +478,7 @@ export function createGame(canvas) {
     }
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `13px ${FONT_UI}`;
-    ctx.fillText('8 rooms · 18 story puzzles · 16 items · 6 remembering NPCs · 3 endings', FIELD.width / 2, 500);
+    ctx.fillText('10 rooms · 22 story puzzles · 17 items · 7 remembering NPCs · 125 hotspots · 152 dialogue lines · 3 endings', FIELD.width / 2, 500);
     ctx.textAlign = 'left';
   }
 
@@ -570,7 +579,7 @@ export function createGame(canvas) {
   const params = new URLSearchParams(location.search);
   const shot = params.get('shot');
   if (shot) {
-    stageShot(shot, { S, api, dialogue });
+    stageShot(shot, { S, api, dialogue, input });
     st.titleOpen = false;
   } else {
     api.say('The lamp is dark. The Meridian is due at dawn. The night is yours, Wren.');
